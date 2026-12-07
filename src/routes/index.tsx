@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
+import pascoalFoto from "@/assets/pascoal-versao-acabada.webp.asset.json";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -48,6 +50,28 @@ function Camaleao({ cor, onClick }: { cor: string; onClick: () => void }) {
         <rect x="90" y="262" width="240" height="14" rx="7" fill="#1d3b35" opacity="0.15" />
       </svg>
     </button>
+  );
+}
+
+const FOTO_ACABADA: string = pascoalFoto.url;
+
+const LEGENDA_FOTO = "Pascoal de mesa — versão acabada";
+
+function FotoPascoal({ className = "" }: { className?: string }) {
+  if (FOTO_ACABADA) {
+    return (
+      <img
+        src={FOTO_ACABADA}
+        alt="Camaleão verde de manchas amarelas, corpo turquesa brilhante e telinha no peito, ao lado do notebook"
+        className={className}
+      />
+    );
+  }
+  return (
+    <div className={`grid place-items-center gap-1 border-2 border-dashed border-primary/50 bg-card/60 p-6 text-center ${className}`}>
+      <span className="font-display text-xl font-bold text-primary">Foto real do Pascoal</span>
+      <span className="text-sm text-muted-foreground">Envie a foto da versão acabada no chat para ela aparecer aqui.</span>
+    </div>
   );
 }
 
@@ -205,6 +229,9 @@ function Index() {
             </div>
           </div>
         </div>
+        <div className="mx-auto max-w-6xl px-6 pb-16">
+          <FotoPascoal className="aspect-[16/9] w-full rounded-3xl border-2 border-primary/20 object-cover shadow-xl" />
+        </div>
       </section>
 
       <Secao id="o-que-e" kicker="O que é" titulo="Um bichinho de estimação eletrônico">
@@ -219,6 +246,13 @@ function Index() {
             </div>
           ))}
         </div>
+      </Secao>
+
+      <Secao id="versao-acabada" kicker="O resultado" titulo="Versão acabada">
+        <figure className="mx-auto max-w-4xl">
+          <FotoPascoal className="aspect-[16/10] w-full rounded-3xl border-2 border-primary/20 object-cover shadow-xl" />
+          <figcaption className="mt-4 text-center font-display text-xl font-bold text-primary">{LEGENDA_FOTO}</figcaption>
+        </figure>
       </Secao>
 
       <div className="bg-secondary">
