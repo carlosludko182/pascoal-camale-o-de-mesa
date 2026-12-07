@@ -30,6 +30,13 @@
  */
 
 @theme inline {
+  --font-display: "Baloo 2", sans-serif;
+  --font-sans: "Nunito", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --color-leaf: var(--leaf);
+  --color-turq: var(--turq);
+  --color-sun: var(--sun);
+  --color-coral: var(--coral);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -73,19 +80,23 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --radius: 1.25rem;
+  --leaf: oklch(0.68 0.19 145);
+  --turq: oklch(0.75 0.13 190);
+  --sun: oklch(0.88 0.17 95);
+  --coral: oklch(0.72 0.17 40);
+  --background: oklch(0.98 0.025 160);
+  --foreground: oklch(0.25 0.06 170);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
+  --primary: oklch(0.55 0.17 150);
+  --primary-foreground: oklch(0.99 0.01 150);
+  --secondary: oklch(0.93 0.06 185);
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
+  --muted-foreground: oklch(0.45 0.05 170);
   --accent: oklch(0.968 0.007 247.896);
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
@@ -154,3 +165,12 @@
     color: var(--color-foreground);
   }
 }
+
+@layer base { h1,h2,h3 { font-family: var(--font-display); } }
+@keyframes blink { 0%,92%,100% { transform: scaleY(1) } 95% { transform: scaleY(0.1) } }
+@keyframes sway { 0%,100% { transform: rotate(-6deg) } 50% { transform: rotate(6deg) } }
+@keyframes nod { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(5deg) } }
+@utility anim-blink { animation: blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+@utility anim-tail { animation: sway 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 100% 0%; }
+@utility anim-head { animation: nod 3.5s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 100%; }
+@media (prefers-reduced-motion: reduce) { .anim-blink,.anim-tail,.anim-head { animation: none } }
