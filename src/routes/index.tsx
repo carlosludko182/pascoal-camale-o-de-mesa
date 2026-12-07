@@ -77,59 +77,65 @@ function FotoPascoal({ className = "" }: { className?: string }) {
 
 const PECAS = [
   ["ESP32 DevKit V1", "R$ 35 – 60"],
-  ["2× Servo SG90", "R$ 20 – 40"],
-  ["Fita/anel de LEDs WS2812B (8–12 LEDs)", "R$ 15 – 35"],
-  ["2 LEDs brancos/azuis 5 mm (olhos) + resistores 220 Ω", "R$ 2 – 5"],
-  ["Sensor de toque TTP223", "R$ 3 – 8"],
-  ["Fonte 5 V 2 A + cabo USB", "R$ 15 – 30"],
-  ["Protoboard, jumpers e capacitor 470 µF", "R$ 15 – 30"],
-  ["Corpo: impressão 3D ou biscuit/EVA + tinta", "R$ 15 – 50"],
+  ["2× Servo SG90", "R$ 15 – 25 cada"],
+  ["Fita WS2812B (12 LEDs)", "R$ 20 – 40"],
+  ["2 LEDs dos olhos 5 mm + resistores 220 Ω", "R$ 5 – 10"],
+  ["Fonte 5 V 2 A", "R$ 20 – 35"],
+  ["Protoboard", "R$ 12 – 20"],
+  ["Jumpers", "R$ 10 – 18"],
+  ["Cabo USB", "R$ 10 – 20"],
+  ["Capacitor 470 µF", "R$ 2 – 5"],
+  ["Corpo (impressão 3D ou biscuit/EVA + tinta)", "R$ 0 – 60"],
   ["V2: microfone INMP441 + amplificador MAX98357A + alto-falante 3 W", "R$ 0 – 42"],
 ];
 
 const ETAPAS = [
-  ["Prepare o corpo", "Imprima em 3D ou modele o camaleão em duas metades, deixando espaço oco para eletrônica e furos para olhos, cabeça e rabo."],
-  ["Teste o ESP32", "Instale a Arduino IDE com suporte ao ESP32 e carregue o exemplo Blink para confirmar a placa."],
-  ["Monte os LEDs de cor", "Ligue a fita WS2812B ao GPIO 5, 5 V e GND, com capacitor de 470 µF na alimentação. Cole por dentro do corpo translúcido."],
-  ["Instale os olhos", "LEDs nos GPIO 25 e 26, cada um com resistor de 220 Ω. Encaixe nos furos dos olhos."],
-  ["Encaixe os servos", "Servo da cabeça no GPIO 18 e do rabo no GPIO 19. Fixe com parafusos e alimente direto pelos 5 V da fonte."],
-  ["Adicione o toque", "Sensor TTP223 no GPIO 4, colado nas costas do camaleão, logo abaixo da pintura."],
-  ["Carregue o código", "Envie o código base abaixo e teste: cada toque troca a cor e faz o Pascoal reagir."],
-  ["Feche e decore", "Organize os fios, feche o corpo, pinte as manchas amarelas e dê boas-vindas ao Pascoal na sua mesa."],
+  ["Testar a fita WS2812B", "Sozinha na protoboard: dados no GPIO 13, 5 V e GND, com capacitor de 470 µF na alimentação. Confira os 12 LEDs com brilho 120 e cor inicial turquesa."],
+  ["Testar o toque capacitivo", "Sozinho na protoboard: um fio ou chapinha de cobre no GPIO 4 (toque interno do ESP32). Toque detectado quando touchRead(4) < 40."],
+  ["Testar o servo da cabeça", "Sozinho, no GPIO 18, alimentado pelos 5 V da fonte. Movimento suave entre 70° e 110°, grau a grau."],
+  ["Testar o servo do rabo", "Sozinho, no GPIO 19, alimentado pelos 5 V da fonte. Movimento suave entre 70° e 110°, grau a grau."],
+  ["Testar os LEDs dos olhos", "Sozinhos, nos GPIO 25 e 26, cada um com resistor de 220 Ω. Confira a piscada."],
+  ["Montar o corpo vazio", "Duas metades, espaço oco para a eletrônica e furos para olhos e fios."],
+  ["Passar a eletrônica para o corpo", "Coloque dentro do corpo a eletrônica já testada: fita, chapinha de toque nas costas, servos e olhos."],
+  ["Teste final com o corpo ABERTO", "Carregue o código base e teste tudo com o corpo ainda aberto. Não feche o corpo antes do teste final: só feche depois de passar nele."],
 ];
 
 const PINOS = [
-  ["GPIO 5", "Dados WS2812B (cor do corpo)", "bg-leaf"],
-  ["GPIO 4", "Sensor de toque TTP223", "bg-turq"],
-  ["GPIO 18", "Servo da cabeça (PWM)", "bg-sun"],
-  ["GPIO 19", "Servo do rabo (PWM)", "bg-sun"],
+  ["GPIO 13", "Dados WS2812B (cor do corpo, 12 LEDs)", "bg-leaf"],
+  ["GPIO 4", "Toque capacitivo interno (fio ou chapinha de cobre)", "bg-turq"],
+  ["GPIO 18", "Servo da cabeça (PWM, 70°–110°)", "bg-sun"],
+  ["GPIO 19", "Servo do rabo (PWM, 70°–110°)", "bg-sun"],
   ["GPIO 25", "LED olho esquerdo", "bg-coral"],
   ["GPIO 26", "LED olho direito", "bg-coral"],
-  ["GPIO 32 / 33 / 14", "V2: microfone INMP441 (SD / WS / SCK)", "bg-secondary"],
-  ["GPIO 22 / 21 / 27", "V2: MAX98357A (DIN / LRC / BCLK)", "bg-secondary"],
+  ["GPIO 32 / 33 / 14", "V2: microfone INMP441 (SD / WS / SCK) — a confirmar", "bg-secondary"],
+  ["GPIO 22 / 21 / 27", "V2: MAX98357A (DIN / LRC / BCLK) — a confirmar", "bg-secondary"],
 ];
 
 const CODIGO = `#include <Adafruit_NeoPixel.h>
 #include <ESP32Servo.h>
 
-#define PIN_LED   5
-#define PIN_TOQUE 4
-#define PIN_CAB   18
-#define PIN_RABO  19
-#define OLHO_E    25
-#define OLHO_D    26
-#define NUM_LEDS  10
+#define PIN_LED      13
+#define PIN_TOQUE    4    // toque capacitivo interno do ESP32
+#define LIMITE_TOQUE 40   // toque quando touchRead(4) < 40
+#define PIN_CAB      18
+#define PIN_RABO     19
+#define OLHO_E       25
+#define OLHO_D       26
+#define NUM_LEDS     12
+#define ANG_MIN      70
+#define ANG_MAX      110
 
 Adafruit_NeoPixel fita(NUM_LEDS, PIN_LED, NEO_GRB + NEO_KHZ800);
 Servo cabeca, rabo;
 
 // verde, turquesa, laranja, amarelo, rosa, azul
 uint32_t cores[] = {
-  fita.Color(40,180,60),  fita.Color(30,190,170),
+  fita.Color(40,180,60),  fita.Color(0,255,255),
   fita.Color(240,130,30), fita.Color(240,200,20),
   fita.Color(240,90,160), fita.Color(50,130,240)
 };
-int corAtual = 0;
+int corAtual = 1; // cor inicial: turquesa
+int angCab = 90, angRabo = 90;
 bool ultimoToque = false;
 unsigned long proximaPiscada = 0;
 
@@ -144,24 +150,35 @@ void piscar() {
   digitalWrite(OLHO_E, HIGH); digitalWrite(OLHO_D, HIGH);
 }
 
+// move os dois servos grau a grau, devagar, sem saltos
+void moverSuave(int alvoCab, int alvoRabo) {
+  alvoCab = constrain(alvoCab, ANG_MIN, ANG_MAX);
+  alvoRabo = constrain(alvoRabo, ANG_MIN, ANG_MAX);
+  while (angCab != alvoCab || angRabo != alvoRabo) {
+    if (angCab < alvoCab) angCab++; else if (angCab > alvoCab) angCab--;
+    if (angRabo < alvoRabo) angRabo++; else if (angRabo > alvoRabo) angRabo--;
+    cabeca.write(angCab); rabo.write(angRabo);
+    delay(15);
+  }
+}
+
 void reagir() {
-  cabeca.write(60); rabo.write(130); delay(250);
-  cabeca.write(120); rabo.write(50); delay(250);
-  cabeca.write(90);  rabo.write(90);
+  moverSuave(70, 110);
+  moverSuave(110, 70);
+  moverSuave(90, 90);
 }
 
 void setup() {
-  pinMode(PIN_TOQUE, INPUT);
   pinMode(OLHO_E, OUTPUT); pinMode(OLHO_D, OUTPUT);
   digitalWrite(OLHO_E, HIGH); digitalWrite(OLHO_D, HIGH);
   cabeca.attach(PIN_CAB); rabo.attach(PIN_RABO);
-  cabeca.write(90); rabo.write(90);
-  fita.begin(); fita.setBrightness(80);
+  cabeca.write(angCab); rabo.write(angRabo);
+  fita.begin(); fita.setBrightness(120);
   pintar(cores[corAtual]);
 }
 
 void loop() {
-  bool toque = digitalRead(PIN_TOQUE);
+  bool toque = touchRead(PIN_TOQUE) < LIMITE_TOQUE;
   if (toque && !ultimoToque) {
     corAtual = (corAtual + 1) % 6;
     pintar(cores[corAtual]);
@@ -188,7 +205,7 @@ function Secao({ id, titulo, kicker, children }: { id: string; titulo: string; k
 }
 
 function Index() {
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(1);
   const cor = CORES[i] ?? CORES[0]!;
   const [copiado, setCopiado] = useState(false);
 
@@ -259,9 +276,9 @@ function Index() {
         <Secao id="como-funciona" kicker="Como funciona" titulo="Toque → cor → movimento">
           <div className="grid gap-4 md:grid-cols-4">
             {[
-              ["1. Toque", "O sensor capacitivo nas costas detecta seu dedo.", "bg-turq"],
-              ["2. Cor", "O ESP32 troca a cor da fita de LEDs dentro do corpo.", "bg-leaf"],
-              ["3. Movimento", "Dois servos SG90 balançam a cabeça e o rabo.", "bg-sun"],
+              ["1. Toque", "O toque capacitivo interno do ESP32 (GPIO 4) sente seu dedo numa chapinha de cobre nas costas.", "bg-turq"],
+              ["2. Cor", "O ESP32 troca a cor da fita de 12 LEDs (GPIO 13) dentro do corpo.", "bg-leaf"],
+              ["3. Movimento", "Dois servos SG90 balançam a cabeça e o rabo devagar, entre 70° e 110°.", "bg-sun"],
               ["4. Piscada", "LEDs nos olhos piscam em intervalos aleatórios.", "bg-coral"],
             ].map(([t, d, c]) => (
               <div key={t} className="rounded-3xl bg-card p-6">
@@ -313,6 +330,7 @@ function Index() {
           ))}
         </div>
         <p className="mt-4 text-sm text-muted-foreground">Alimente servos e LEDs pelos 5 V da fonte externa e una o GND da fonte ao GND do ESP32.</p>
+        <p className="mt-2 text-sm font-semibold">Pinos a confirmar: serão conferidos antes de comprar.</p>
       </Secao>
 
       <div className="bg-foreground text-background">
